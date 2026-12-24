@@ -292,6 +292,25 @@ def render(path, title, desc, body, jsonld=None, og_img="og", priority="0.7",
 
 
 # --------------------------------------------------------------- JSON-LD ---
+# Τι περιγράφει κάθε σελίδα θεραπείας, για το schema. Οι πράξεις που κάνει
+# γιατρός είναι MedicalProcedure· η σελίδα της ειδικότητας δεν είναι πράξη.
+NOT_PROCEDURE = {"dermatologia"}
+
+
+def about_ld(s):
+    if s["slug"] in NOT_PROCEDURE:
+        return {"@type": "MedicalSpecialty", "name": "Dermatology"}
+    return {"@type": "MedicalProcedure", "name": s["title"],
+            "procedureType": "https://schema.org/NoninvasiveProcedure"
+            if s["slug"] in {"ximiko-peeling", "iatrikes-therapeies-prosopou"}
+            else "https://schema.org/PercutaneousProcedure"}
+
+
+def h2s(body):
+    return [re.sub(r"<[^>]+>", "", h).strip()
+            for h in re.findall(r"<h2[^>]*>(.*?)</h2>", body, re.S)]
+
+
 def business_ld():
     d = {
         "@context": "https://schema.org",
@@ -328,7 +347,7 @@ def business_ld():
              "url": C.SITE_URL + "/prosfores/"} for o in C.OFFERS]}
            if C.OFFERS else {}),
         "availableService": [
-            {"@type": "Service",
+            {"@type": "MedicalSpecialty" if s["slug"] in NOT_PROCEDURE else "MedicalProcedure",
              "name": s["title"],
              "url": f"{C.SITE_URL}/{C.SECTIONS[s['section']]['slug']}/{s['slug']}/"}
             for s in C.SERVICES
@@ -763,11 +782,17 @@ def build_service(s, css, js):
            jsonld=graph(
                crumbs_ld([("/", "Αρχική"), (f"/{sec['slug']}/", sec["title"]),
                           (path, s["title"])]),
-               {"@type": ld_type, "name": s["title"],
-                "url": C.SITE_URL + path,
-                "description": s["short"],
-                "image": og_url(s["img"]),
-                "provider": {"@id": C.SITE_URL + "/#business"}},
+               {k: v for k, v in {
+                "@type": "MedicalWebPage", "@id": C.SITE_URL + path,
+                "url": C.SITE_URL + path, "name": s["title"],
+                "description": s["short"], "inLanguage": "el",
+                "isPartOf": {"@id": C.SITE_URL + "/#website"},
+                "publisher": {"@id": C.SITE_URL + "/#business"},
+                "primaryImageOfPage": og_url(s["img"]),
+                "about": about_ld(s),
+                "hasPart": [{"@type": "WebPageElement", "name": h, "position": i + 1}
+                            for i, h in enumerate(h2s(s["body"]))],
+               }.items() if v},
                *faq_ld,
            ),
            og_img=s["img"], priority="0.8", css=css, js=js)
@@ -1515,6 +1540,28 @@ def build_sitemap():
           f"Sitemap: {C.SITE_URL}/sitemap.xml\n")
 
 
+
+def build_llms():
+    """llms.txt: σύνοψη του site για μοντέλα AI, από τα ίδια δεδομένα με τις σελίδες."""
+    floor = getattr(C, "FLOOR", "")
+    addr = C.STREET + (", " + floor if floor else "") + f", {C.AREA} {C.POSTAL}"
+    L = [f"# {C.BRAND}", "",
+         f"> Ιδιωτικό ιατρείο ιατρικής αισθητικής και δερματολογίας στα {C.AREA} Αττικής. Διεύθυνση: {addr}. "
+         f"Τηλέφωνο ραντεβού: {C.PHONE_TXT}. Ο χώρος είναι μόνο στα {C.AREA}· δεν υπάρχει άλλο κατάστημα.",
+         "", "## Θεραπείες", ""]
+    for s in C.SERVICES:
+        u = f"{C.SITE_URL}/{C.SECTIONS[s['section']]['slug']}/{s['slug']}/"
+        L.append(f"- [{s['title']}]({u}): {s['short']}")
+    L += ["", "## Περιοχές που εξυπηρετούνται", ""]
+    for name, path in [(a["nom"], a["path"]) for a in AREA_PAGES]:
+        L.append(f"- [{name}]({C.SITE_URL}{path})")
+    L += ["", "## Επικοινωνία", "",
+          f"- [Επικοινωνία και χάρτης]({C.SITE_URL}/epikoinonia/)",
+          f"- [Προφίλ]({C.SITE_URL}/profil/)",
+          f"- [Προφίλ στους Χάρτες Google]({C.GMAPS})", ""]
+    write("llms.txt", "\n".join(L))
+
+
 def build_vercel():
     seen = set()
     redirects = []
@@ -1726,6 +1773,7 @@ def main():
     build_404(css, js)
 
     build_sitemap()
+    build_llms()
     build_vercel()
     build_favicon()
     build_apple_icon()
