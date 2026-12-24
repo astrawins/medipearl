@@ -22,10 +22,10 @@ SRC = os.path.join(ROOT, "_build", "src-img")
 OUT = os.path.join(ROOT, "assets", "img")
 
 # ---------------------------------------------------------------- duotone ---
-SHADOW = (10, 9, 8)          # σχεδόν μαύρο, ουδέτερο-ζεστό
-MIDTONE = (128, 121, 113)    # ζεστό γκρι, χωρίς ροζ
-HIGHLIGHT = (250, 248, 244)  # σχεδόν λευκό
-COLOR_KEEP = 0.22            # πόσο από το αρχικό χρώμα επιστρέφει
+SHADOW = (12, 26, 36)         # βαθύ μπλε
+MIDTONE = (122, 134, 142)   # ψυχρό γκρι
+HIGHLIGHT = (247, 250, 251) # σχεδόν λευκό, ψυχρό
+COLOR_KEEP = 0.38            # περισσότερο φυσικό χρώμα από το αισθητικό site
 
 
 def _ramp():
@@ -100,7 +100,7 @@ CARD = 4 / 5           # κάρτες θεραπειών στην αρχική
 ASSETS = {
     # αρχική
     "door-medi":       ("cosmeticderm.jpg",     LANDSCAPE, [640, 1100]),
-    "door-derma":      ("5670fbb7877df.jpg",    LANDSCAPE, [640, 1100]),
+    "door-derma":      ("therapies-prosopou.jpg",    LANDSCAPE, [640, 1100]),
     "profil":          ("DSC_0226.jpg",         LANDSCAPE, [640, 1100]),
 
     # αρχική — ζώνες πλήρους πλάτους

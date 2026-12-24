@@ -276,7 +276,7 @@ def render(path, title, desc, body, jsonld=None, og_img="og", priority="0.7",
 {ld}
 </head>
 <body>
-{header(path, over_head)}
+{header(path, False)}
 <main id="main">
 {body}
 </main>
@@ -513,6 +513,17 @@ def build_home(css, js):
   </div>
 </section>
 
+<section class="trust" aria-label="Με δυο λόγια">
+  <div class="wrap">
+    <ul>
+      <li><b>Γιατροί με ειδικότητα</b><span>Πλαστικός χειρουργός και δερματολόγος</span></li>
+      <li><b>Ιατρική εκτίμηση</b><span>Πριν από κάθε θεραπεία</span></li>
+      <li><b>Ιδιωτικό ιατρείο</b><span>{e(C.STREET)}, {e(C.AREA)}</span></li>
+      <li><b>Ραντεβού τηλεφωνικά</b><span><a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a></span></li>
+    </ul>
+  </div>
+</section>
+
 <section class="sec">
   <div class="wrap">
     <div class="sec__head">
@@ -554,7 +565,7 @@ def build_home(css, js):
     <dl class="stats">
       <div><dt>δύο ειδικότητες</dt><dd>Πλαστική χειρουργική και δερματολογία</dd></div>
       <div><dt>ιατρική εκτίμηση</dt><dd>Πριν από κάθε θεραπεία</dd></div>
-      <div><dt>ένα πλάνο</dt><dd>Με ρεαλιστικό αριθμό συνεδριών</dd></div>
+      <div><dt>Ένα πλάνο</dt><dd>Με ρεαλιστικό αριθμό συνεδριών</dd></div>
     </dl>
     <div class="btns">
       <a class="btn btn--light" href="/profil/"><span>Το προφίλ μας</span></a>
@@ -851,8 +862,7 @@ def build_profil(css, js):
         <h2>Οι γιατροί</h2>
         <p>Οι θεραπείες εκτελούνται από {e(C.TEAM)}. Στην Ελλάδα οι ενέσιμες
         είναι ιατρικές πράξεις και δεν επιτρέπεται να τις κάνει αισθητικός·
-        εδώ τις κάνει ο γιατρός που θα σας εξετάσει και θα σας δει και στον
-        επανέλεγχο.</p>
+        εδώ τις κάνει γιατρός με ειδικότητα.</p>
 
         <h2>Πώς δουλεύουμε</h2>
         <ul>
@@ -862,8 +872,6 @@ def build_profil(css, js):
           συνεδρίες χρειάζονται ρεαλιστικά και τι θα φανεί σε ποιο διάστημα.</li>
           <li><strong>Ό,τι δεν ενδείκνυται, δεν γίνεται.</strong> Αν κάτι δεν
           ταιριάζει στην περίπτωσή σας, θα το ακούσετε πριν πληρώσετε.</li>
-          <li><strong>Επανέλεγχος.</strong> Μετά τη θεραπεία σάς ξαναβλέπει ο
-          ίδιος γιατρός.</li>
         </ul>
 
         <h2>Τι θα βρείτε εδώ</h2>

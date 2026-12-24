@@ -802,74 +802,6 @@ button{font:inherit;color:inherit}
 
 /* ------------------------------------------------------------ προτιμήσεις */
 
-/* ------------------------------------------------- κίνηση και αλληλεπίδραση
-   Όλα είναι πρόσθετα: χωρίς JavaScript το περιεχόμενο φαίνεται κανονικά. */
-
-@view-transition{navigation:auto}
-
-/* πρόοδος κύλισης */
-.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:200;
-  transform:scaleX(var(--p,0));transform-origin:left;pointer-events:none;
-  background:linear-gradient(90deg,var(--gold),#85CD26);
-  box-shadow:0 0 12px rgba(133,205,38,.55)}
-
-/* εμφάνιση στην κύλιση (η κλάση μπαίνει μόνο από το JS, κάτω από την οθόνη) */
-.rv{opacity:0;transform:translateY(28px);filter:blur(6px);
-  transition:opacity .9s var(--ease),transform .9s var(--ease),
-             filter .9s var(--ease) !important}
-.rv.rv-in{opacity:1;transform:none;filter:none}
-
-/* γραμμή που «σχεδιάζεται» κάτω από τους τίτλους ενοτήτων */
-.sec__head{position:relative}
-.sec__head::after{content:"";display:block;height:1px;width:72px;margin:1.4rem auto 0;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  transform:scaleX(0);transition:transform 1.2s var(--ease) .25s}
-.sec__head.fx-on::after,.no-fx .sec__head::after{transform:scaleX(1)}
-
-/* σκούρες ζώνες: λεπτό πλέγμα και φως που ακολουθεί τον δείκτη */
-.sec--dark,.phead{position:relative;overflow:hidden}
-.sec--dark > .wrap,.phead > .wrap{position:relative;z-index:1}
-.sec--dark::before,.phead::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);
-  background-size:26px 26px;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 72%);
-          mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 72%)}
-.spot{position:absolute;inset:0;pointer-events:none;opacity:0;
-  transition:opacity .6s var(--ease);
-  background:radial-gradient(460px circle at var(--mx,50%) var(--my,50%),
-             rgba(211,175,55,.17),rgba(133,205,38,.05) 45%,transparent 65%)}
-.is-lit > .spot{opacity:1}
-
-/* κουμπιά: λάμψη και ανταύγεια */
-.btn{position:relative;overflow:hidden;
-  transition:background var(--dur) var(--ease),color var(--dur) var(--ease),
-             border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),
-             transform .35s var(--ease)}
-.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
-  transform:skewX(-18deg);pointer-events:none;opacity:0}
-.btn:hover{box-shadow:0 10px 34px -10px rgba(211,175,55,.75)}
-.btn:hover::after{opacity:1;animation:sheen .9s var(--ease)}
-@keyframes sheen{to{left:130%}}
-
-/* κάρτες με βάθος */
-.tilt{transform-style:preserve-3d;will-change:transform;
-  transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.tilt.is-tilting{transition:transform .08s linear,box-shadow .6s var(--ease);
-  box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
-
-/* παράλλαξη στις μεγάλες φωτογραφίες */
-.plx{will-change:transform}
-
-/* υπογραφή */
-.made{letter-spacing:.04em;white-space:nowrap}
-.made b{font-weight:600;color:var(--ink);
-  background:linear-gradient(90deg,var(--ink),var(--gold),var(--ink));
-  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
-  transition:color var(--dur) var(--ease)}
-.made:hover b{color:transparent;animation:made 1.6s linear infinite}
-@keyframes made{to{background-position:-200% 0}}
-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
@@ -899,3 +831,135 @@ button{font:inherit;color:inherit}
 .faq summary::after{content:"+";position:absolute;right:.25em;top:.9em;font-weight:400}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:0 0 1.1em}
+
+
+/* =========================================================================
+   MEDI PEARL — κλινικό θέμα
+   Το αισθητικό site (pearlspa.gr) είναι μαύρο/χρυσό, με εφέ. Εδώ το ύφος
+   είναι ιατρείου: βαθύ μπλε, πράσινο-πετρόλ, καθαρές κάρτες, hero σε δύο
+   στήλες, κανονικά κεφαλαία-πεζά και σχεδόν καθόλου κίνηση.
+   ========================================================================= */
+:root{
+  --ink:#0F2A3A;
+  --bone:#F3F7F8;
+  --stone:#E3EBEE;
+  --gold:#1E7F6D;
+  --ash:#5A6A75;
+  --hair:rgba(15,42,58,.16);
+  --hair-soft:rgba(15,42,58,.09);
+  --r:10px;
+  --dur:.25s;
+}
+body{font-weight:400}
+::selection{background:var(--gold);color:#fff}
+
+/* τίτλοι: όχι πεζά-condensed, αλλά κανονική πρόταση */
+.display,.serif,.prose h2,.card2__txt h3,.door h3,.row h3,.stats dt,.feat a h3,.side h3{
+  text-transform:none}
+.display::first-letter,.serif::first-letter,.prose h2::first-letter,
+.door h3::first-letter,.stats dt::first-letter,.side h3::first-letter{text-transform:uppercase}
+.display{font-stretch:86%;font-weight:600;line-height:1.1;letter-spacing:-.018em}
+.display i{color:var(--gold);font-weight:600}
+.sec--dark .display i,.band .display i{color:#8FD3C4}
+.d-xl{font-size:clamp(2.2rem,4.6vw,3.4rem)}
+.d-l{font-size:clamp(1.9rem,3.4vw,2.7rem)}
+.d-m{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+.serif{font-family:var(--sans);font-stretch:88%;font-weight:600;line-height:1.08;
+  letter-spacing:-.02em}
+.serif em{font-style:normal;color:var(--gold)}
+.sec--dark .serif em,.band .serif em{color:#8FD3C4}
+.prose h2{font-stretch:88%;font-weight:600}
+.eyebrow{color:var(--ash)}
+
+/* κουμπιά: ορθογώνια με μικρή καμπύλη */
+.btn{border-radius:8px;font-stretch:90%;letter-spacing:.04em;font-weight:600;
+  text-transform:none;font-size:.9rem;padding:.85em 1.5em}
+.btn--sm{font-size:.82rem;padding:.65em 1.1em;letter-spacing:.02em}
+.btn:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn--light:hover{color:#fff}
+
+/* κεφαλίδα: πάντα λευκή, με λεπτή γραμμή */
+.head{box-shadow:0 1px 0 var(--hair-soft)}
+
+/* hero: κείμενο αριστερά, φωτογραφία δεξιά */
+.hero{min-height:0;display:grid;grid-template-columns:1.05fr .95fr;place-items:stretch;
+  text-align:left;color:var(--ink);background:var(--bone);padding:0}
+.hero__bg{position:relative;inset:auto;order:2;min-height:clamp(420px,68vh,660px)}
+.hero__bg picture,.hero__bg img{position:absolute;inset:0;width:100%;height:100%}
+.hero__bg::after{display:none}
+.hero__in{width:auto;margin:0;align-self:center;
+  padding:clamp(3rem,6vw,5.5rem) clamp(1.5rem,4vw,4rem) clamp(3rem,6vw,5.5rem)
+          max(var(--gutter),calc((100vw - 1320px)/2))}
+.hero__in .serif{margin:0;max-width:15ch;text-shadow:none;
+  font-size:clamp(2.3rem,4.4vw,3.7rem)}
+.hero__by{color:var(--gold);text-shadow:none;letter-spacing:.16em;font-size:.75rem}
+.hero .btns--mid{justify-content:flex-start}
+.hero .btn--light{background:var(--ink);border-color:var(--ink);color:#fff}
+.hero .btn--light:hover{background:var(--gold);border-color:var(--gold)}
+.hero .btn--wire{border-color:var(--hair);color:var(--ink);background:#fff}
+.hero .btn--wire:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+.hero__where{color:var(--ash);text-shadow:none;text-transform:none;letter-spacing:.01em;
+  font-size:.9rem}
+.rise{animation:none}
+
+/* ζώνη εμπιστοσύνης κάτω από το hero */
+.trust{border-bottom:1px solid var(--hair-soft);background:#fff}
+.trust ul{list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:repeat(4,1fr)}
+.trust li{padding:1.5rem 1.25rem;border-left:1px solid var(--hair-soft)}
+.trust li:first-child{border-left:0;padding-left:0}
+.trust b{display:block;font-weight:600;font-size:.98rem;line-height:1.3}
+.trust b::before{content:"";display:inline-block;width:.55em;height:.55em;
+  margin-right:.55em;border-radius:50%;background:var(--gold);vertical-align:.08em}
+.trust span{display:block;margin-top:.25rem;font-size:.85rem;line-height:1.45;color:var(--ash)}
+
+/* κάρτες θεραπειών: φωτογραφία πάνω, κείμενο κάτω, λευκό φόντο */
+.card2{aspect-ratio:auto;display:flex;flex-direction:column;background:#fff;
+  color:var(--ink);border:1px solid var(--hair);border-radius:var(--r);
+  transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.card2 picture{display:block;aspect-ratio:4/3;overflow:hidden}
+.card2 img{transition:none}
+.card2:hover img{transform:none}
+.card2::after{display:none}
+.card2:hover{border-color:var(--gold);box-shadow:0 10px 30px -18px rgba(15,42,58,.45)}
+.card2__txt{position:static;padding:1.15rem 1.25rem 1.4rem}
+.card2__txt h3{font-stretch:88%;font-weight:600;font-size:1.2rem;text-shadow:none;
+  letter-spacing:-.01em}
+.card2__txt p{opacity:1;transform:none;color:var(--ash);max-width:none;font-size:.9rem}
+.card2__txt::after{content:"Δείτε τη θεραπεία →";display:block;margin-top:.8rem;
+  font-size:.85rem;font-weight:600;color:var(--gold)}
+
+/* καμπύλες στις φωτογραφίες και στα πλαίσια */
+.door,.pfig,.claim__fig,.gal figure,.kit picture,.feat a,.side,.offer{border-radius:var(--r)}
+.door,.pfig,.claim__fig,.gal figure{overflow:hidden}
+.door:hover .door__img img,.gal figure:hover img{transform:none}
+
+/* κεφαλίδα εσωτερικών σελίδων: ανοιχτή, όχι μαύρη */
+.phead{background:var(--bone);color:var(--ink);
+  border-bottom:1px solid var(--hair-soft);
+  padding-block:clamp(2.25rem,4.5vw,3.75rem)}
+.phead .lede{color:var(--ash)}
+.phead .crumb,.phead .crumb a{color:var(--ash)}
+.phead .crumb a:hover{color:var(--ink)}
+
+/* οι ζώνες με φωτογραφία: πέπλο σε μπλε, όχι μαύρο */
+.band__bg::after{background:linear-gradient(180deg,rgba(15,42,58,.86),rgba(15,42,58,.78))}
+.band__kicker{color:#8FD3C4}
+
+/* ήρεμη εμφάνιση στην κύλιση — μόνο διαφάνεια */
+.rv{opacity:0;transform:translateY(10px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease) !important}
+.rv.rv-in{opacity:1;transform:none}
+
+.made{letter-spacing:.02em;white-space:nowrap}
+.made b{font-weight:600;color:var(--ink)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero__bg{min-height:56vw}
+  .hero__in{padding:2.5rem var(--gutter)}
+  .trust ul{grid-template-columns:1fr 1fr}
+  .trust li{padding:1.1rem 1rem;border-left:0;border-top:1px solid var(--hair-soft)}
+  .trust li:nth-child(-n+2){border-top:0}
+  .trust li:nth-child(odd){padding-left:0}
+}
