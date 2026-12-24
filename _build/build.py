@@ -16,6 +16,8 @@ import json
 import html
 import shutil
 import hashlib
+from math import radians, sin, cos, asin, sqrt, atan2, degrees
+from itertools import combinations
 from datetime import date
 
 import content as C
@@ -185,6 +187,7 @@ def footer():
         ("Το ιατρείο", ([("/prosfores/", "Προσφορές")] if C.OFFERS else [])
                        + [("/profil/", "Προφίλ"), ("/o-choros/", "Ο χώρος"),
                           ("/epikoinonia/", "Ραντεβού"),
+                          (C.AREAS_INDEX, "Περιοχές κοντά μας"),
                           (C.SPA_URL + "/", C.SPA_BRAND + " — αισθητική"),
                           (C.FACEBOOK, "Facebook"), (C.INSTAGRAM, "Instagram")]),
     ]
@@ -314,6 +317,9 @@ def business_ld():
         "geo": {"@type": "GeoCoordinates",
                 "latitude": C.GEO[0], "longitude": C.GEO[1]},
         "sameAs": [C.FACEBOOK, C.INSTAGRAM],
+        "areaServed": [{"@type": "Place", "name": C.AREA}] + [
+            {"@type": "Place", "name": a["nom"],
+             "url": C.SITE_URL + a["path"]} for a in AREA_PAGES],
         **({"makesOffer": [
             {"@type": "Offer", "name": o["title"],
              "price": o["price"].replace("€", "").strip(),
@@ -1012,6 +1018,13 @@ def build_contact(css, js):
           </p>
         </div>
         <div class="card">
+          <h3>Από γειτονικές περιοχές</h3>
+          <p style="margin:0">Το ιατρείο είναι στα Γλυκά Νερά. Αν έρχεστε από
+          κοντινή περιοχή, δείτε απόσταση και οδηγίες:
+          {", ".join(f'<a href="{a["path"]}">{e(a["nom"])}</a>' for a in AREA_PAGES)}.
+          <a href="{C.AREAS_INDEX}">Όλες οι περιοχές</a></p>
+        </div>
+        <div class="card">
           <h3>Ακολουθήστε μας</h3>
           <p style="margin:0">
             <a href="{C.FACEBOOK}" target="_blank" rel="noopener">Facebook</a> ·
@@ -1059,6 +1072,295 @@ def build_contact(css, js):
                {"@type": "ContactPage", "url": C.SITE_URL + "/epikoinonia/",
                 "about": {"@id": C.SITE_URL + "/#business"}}),
            priority="0.9", css=css, js=js)
+
+
+
+# -------------------------------------------------------- τοπικές σελίδες --
+def _haversine(a, b):
+    la1, lo1, la2, lo2 = map(radians, (a[0], a[1], b[0], b[1]))
+    h = sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2
+    return 2 * 6371.0 * asin(sqrt(h))
+
+
+def _km_text(km):
+    """Στρογγύλεμα στο μισό χιλιόμετρο· πάντα «περίπου» και «σε ευθεία»."""
+    if km < 1:
+        return "λιγότερο από 1 χλμ σε ευθεία"
+    half = round(km * 2) / 2
+    txt = str(int(half)) if half == int(half) else f"{half:.1f}".replace(".", ",")
+    return f"περίπου {txt} χλμ σε ευθεία"
+
+
+_COMPASS = ["βόρεια", "βορειοανατολικά", "ανατολικά", "νοτιοανατολικά",
+            "νότια", "νοτιοδυτικά", "δυτικά", "βορειοδυτικά"]
+
+
+def _direction(a, b):
+    """Προς τα πού πέφτει το b σε σχέση με το a (πυξίδα 8 σημείων)."""
+    la1, lo1, la2, lo2 = map(radians, (a[0], a[1], b[0], b[1]))
+    y = sin(lo2 - lo1) * cos(la2)
+    x = cos(la1) * sin(la2) - sin(la1) * cos(la2) * cos(lo2 - lo1)
+    return _COMPASS[int(((degrees(atan2(y, x)) + 360) % 360 + 22.5) // 45) % 8]
+
+
+def _spread(n_items, k, n_pages):
+    """Για κάθε σελίδα k από n_items δείκτες, με ελάχιστη επικάλυψη."""
+    chosen, used = [], [0] * n_items
+    for _ in range(n_pages):
+        best = min(combinations(range(n_items), k), key=lambda c: (
+            max((len(set(c) & p) for p in chosen), default=0),
+            sum(len(set(c) & p) for p in chosen),
+            sum(used[x] for x in c), c))
+        chosen.append(set(best))
+        for x in best:
+            used[x] += 1
+    return [sorted(c) for c in chosen]
+
+
+def _area_pages():
+    pages = []
+    for slug, nom, acc, gen, lat, lng, muni in C.AREAS:
+        km = _haversine(C.AREA_BASE, (lat, lng))
+        pages.append(dict(
+            slug=slug, nom=nom, acc=acc, gen=gen, lat=lat, lng=lng, muni=muni,
+            near="σ" + acc,                    # «στην Παλλήνη», «στα Σπάτα»
+            path=f"{C.AREA_PREFIX}{slug}/", km=km, km_text=_km_text(km),
+            direction=_direction(C.AREA_BASE, (lat, lng))))
+    svc = _spread(len(C.SERVICES), 4, len(pages))
+    faq = _spread(len(C.AREA_FAQ), 3, len(pages))
+    for i, a in enumerate(pages):
+        a["services"] = [C.SERVICES[j] for j in svc[i]]
+        a["faq_pick"] = [C.AREA_FAQ[j] for j in faq[i]]
+        a["nearby"] = sorted(
+            (x for x in pages if x is not a),
+            key=lambda x: _haversine((a["lat"], a["lng"]), (x["lat"], x["lng"])))[:3]
+    return pages
+
+
+AREA_PAGES = _area_pages()
+ADDRESS_FULL = f"{C.STREET}, {C.AREA} {C.POSTAL}"
+
+
+def _faq_block(faq):
+    return ('<h2 id="faq">Συχνές ερωτήσεις</h2><div class="faq">'
+            + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>"
+                      for q, a in faq)
+            + "</div>")
+
+
+def _faq_ld(path, faq):
+    return {"@type": "FAQPage", "@id": C.SITE_URL + path + "#faq",
+            "inLanguage": "el",
+            "mainEntity": [
+                {"@type": "Question", "name": q,
+                 "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in faq]}
+
+
+def build_area(a, css, js):
+    path = a["path"]
+    h1 = f"Ιατρική αισθητική & δερματολογία κοντά {a['near']}"
+    same_muni = a["muni"] == C.AREA_BASE_MUNI
+    muni_acc = a["muni"].replace("Δήμος", "Δήμο")
+    muni_line = (f"Η περιοχή ανήκει στον {muni_acc}, όπως και τα Γλυκά Νερά."
+                 if same_muni else
+                 f"Η περιοχή ανήκει στον {muni_acc}· τα Γλυκά Νερά στον "
+                 f"{C.AREA_BASE_MUNI.replace('Δήμος', 'Δήμο')}.")
+
+    faq = [(
+        f"Πού βρίσκεται το ιατρείο για όσους έρχονται από {a['acc']};",
+        f"Το {C.BRAND} βρίσκεται στα Γλυκά Νερά, {C.STREET} (ΤΚ {C.POSTAL}), "
+        f"όχι {a['near']}. Το κέντρο {a['gen']} απέχει {a['km_text']} από το "
+        f"κέντρο των Γλυκών Νερών. Η πρόσβαση γίνεται από τη Λεωφόρο Λαυρίου "
+        f"και από την Αττική Οδό, έξοδος Παιανίας."
+    )] + a["faq_pick"]
+
+    svc_li = "".join(
+        f'<li><a href="{C.service_url(x)}"><strong>{e(x["title"])}</strong></a> — '
+        f'{e(x["short"])}</li>' for x in a["services"])
+
+    dir_url = ("https://www.google.com/maps/dir/?api=1&amp;origin="
+               + (a["nom"] + ", Αττική").replace(" ", "+")
+               + "&amp;destination=" + C.MAPS_Q)
+
+    near = ""
+    for x in a["nearby"]:
+        near += (f'<a href="{x["path"]}"><h3>{e(x["nom"])}</h3>'
+                 f'<p>{e(x["km_text"][0].upper() + x["km_text"][1:])} από το '
+                 f'κέντρο των Γλυκών Νερών, {e(x["direction"])}.</p>'
+                 f'<span>Δείτε τη σελίδα</span></a>')
+
+    body = f"""
+<section class="phead">
+  <div class="wrap">
+    <p class="crumb">
+      <a href="/">Αρχική</a><span>/</span>
+      <a href="{C.AREAS_INDEX}">Περιοχές</a><span>/</span>{e(a['nom'])}
+    </p>
+      <h1 class="display d-l">{e(h1)}</h1>
+      <p class="lede">Το {e(C.BRAND)} είναι ιδιωτικό ιατρείο αισθητικής και
+      δερματολογίας στα Γλυκά Νερά, {e(a['km_text'])} από {e(a['acc'])}. Οι
+      θεραπείες γίνονται από πλαστικό χειρουργό ή δερματολόγο, μετά από
+      ιατρική εκτίμηση.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="pbody">
+      <div class="prose">
+<h2>Το ιατρείο είναι στα Γλυκά Νερά</h2>
+<p>Το {e(C.BRAND)} δεν βρίσκεται {e(a['near'])}. Η διεύθυνσή του είναι
+{e(C.STREET)}, Γλυκά Νερά (ΤΚ {e(C.POSTAL)}). Το γράφουμε καθαρά, ώστε να
+ξέρετε πού θα έρθετε πριν κλείσετε ραντεβού.</p>
+<p>Το κέντρο {e(a['gen'])} βρίσκεται {e(a['direction'])} των Γλυκών Νερών και
+απέχει {e(a['km_text'])} γραμμή από το κέντρο τους· δεν είναι η απόσταση της
+διαδρομής με το αυτοκίνητο. {e(muni_line)}</p>
+<p>Στο ιατρείο γίνονται οι πράξεις που απαιτούν γιατρό: ενέσιμες θεραπείες,
+δερματολογική εξέταση και ιατρικές θεραπείες προσώπου. Εκτελούνται από γιατρό
+με ειδικότητα, πλαστικό χειρουργό ή δερματολόγο, και κάθε θεραπεία ξεκινά με
+ιατρική εκτίμηση.</p>
+
+<h2>Θεραπείες του ιατρείου</h2>
+<ul>{svc_li}</ul>
+<p><a href="/therapeies/">Όλες οι θεραπείες</a>, ενέσιμες και
+δερματολογία.</p>
+
+<h2>Πώς θα έρθετε από {e(a['acc'])}</h2>
+<p>Η διεύθυνση είναι {e(ADDRESS_FULL)}. Η πρόσβαση γίνεται από τη Λεωφόρο
+Λαυρίου και από την Αττική Οδό, έξοδος Παιανίας. Υπάρχει ελεύθερη στάθμευση
+στον δρόμο, μπροστά από τον χώρο.</p>
+<p>Η διαδρομή και ο χρόνος εξαρτώνται από το σημείο από το οποίο ξεκινάτε και
+από την κίνηση:
+<a href="{dir_url}" target="_blank" rel="noopener">οδηγίες από {e(a['acc'])}
+στον χάρτη</a>.</p>
+
+{_faq_block(faq)}
+      </div>
+      <aside class="pbody__side">
+        <dl class="facts">
+          <div><dt>Διεύθυνση</dt><dd>{e(ADDRESS_FULL)}</dd></div>
+          <div><dt>Απόσταση</dt><dd>{e(a['km_text'][0].upper() + a['km_text'][1:])}, από το κέντρο {e(a['gen'])} ως το κέντρο των Γλυκών Νερών</dd></div>
+          <div><dt>Ραντεβού</dt><dd><a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a></dd></div>
+          <div><dt>Οι γιατροί</dt><dd>{e(C.TEAM_SHORT)}</dd></div>
+        </dl>
+        <div class="callout">
+          <strong>Κλείστε ραντεβού</strong>
+          <p>Τα ραντεβού κλείνονται τηλεφωνικά. Το πρώτο είναι ιατρική
+          εκτίμηση και κουβέντα για το τι έχει νόημα να γίνει.</p>
+          <div class="btns">
+            <a class="btn btn--light" href="tel:{C.PHONE_TEL}">
+              <span>{e(C.PHONE_TXT)}</span></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--dark sec--tight">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 class="display d-m">Άλλες κοντινές περιοχές</h2>
+      <p>Το ιατρείο είναι ένα, στα Γλυκά Νερά. Δείτε απόσταση και οδηγίες και
+      από τις διπλανές περιοχές, ή <a href="{C.AREAS_INDEX}">όλες μαζί</a>.</p>
+    </div>
+    <div class="feat">{near}</div>
+  </div>
+</section>
+"""
+    title = f"Ιατρική αισθητική {a['nom']}: botox, υαλουρονικό | {C.BRAND}"
+    desc = (f"Botox, υαλουρονικό, PRP και δερματολογία κοντά {a['near']}: "
+            f"{C.BRAND}, {C.STREET}, {C.AREA}. Ραντεβού {C.PHONE_TXT}.")
+    render(path, title, desc, body,
+           jsonld=graph(
+               crumbs_ld([("/", "Αρχική"), (C.AREAS_INDEX, "Περιοχές"),
+                          (path, a["nom"])]),
+               {"@type": "MedicalWebPage", "@id": C.SITE_URL + path,
+                "url": C.SITE_URL + path, "name": h1, "inLanguage": "el",
+                "description": desc,
+                "isPartOf": {"@id": C.SITE_URL + "/#website"},
+                "about": {"@id": C.SITE_URL + "/#business"},
+                "mainEntity": {"@id": C.SITE_URL + "/#business"},
+                "spatialCoverage": {
+                    "@type": "Place", "name": a["nom"],
+                    "geo": {"@type": "GeoCoordinates",
+                            "latitude": a["lat"], "longitude": a["lng"]}}},
+               _faq_ld(path, faq),
+           ),
+           priority="0.8", css=css, js=js)
+
+
+def build_areas_index(css, js):
+    path = C.AREAS_INDEX
+    pages = sorted(AREA_PAGES, key=lambda a: a["km"])
+    rows = "".join(
+        f'<div><dt><a href="{a["path"]}">{e(a["nom"])}</a></dt>'
+        f'<dd>{e(a["km_text"][0].upper() + a["km_text"][1:])} από το κέντρο '
+        f'των Γλυκών Νερών, {e(a["direction"])} · {e(a["muni"])}</dd></div>'
+        for a in pages)
+    names = ", ".join(
+        f'<a href="{a["path"]}">{e(a["nom"])}</a>' for a in pages)
+    body = f"""
+<section class="phead">
+  <div class="wrap">
+    <p class="crumb"><a href="/">Αρχική</a><span>/</span>Περιοχές</p>
+      <h1 class="display d-xl">Περιοχές κοντά στο ιατρείο</h1>
+      <p class="lede">Το {e(C.BRAND)} είναι ένα ιατρείο, στα Γλυκά Νερά. Εδώ
+      θα βρείτε πόσο απέχει από τις γειτονικές περιοχές και πώς θα έρθετε.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:clamp(2rem,4vw,3rem)">
+  <div class="wrap">
+    <div class="prose" style="max-width:62ch">
+      <h2>Ένα ιατρείο, στα Γλυκά Νερά</h2>
+      <p>Το {e(C.BRAND)} είναι ιδιωτικό ιατρείο αισθητικής και δερματολογίας,
+      με διεύθυνση {e(ADDRESS_FULL)}. Δεν έχει παραρτήματα σε άλλες περιοχές: όλες οι
+      θεραπείες γίνονται εδώ, από πλαστικό χειρουργό ή δερματολόγο, μετά από
+      ιατρική εκτίμηση.</p>
+      <p>Οι περιοχές που ακολουθούν είναι οι πιο κοντινές: {names}. Για κάθε
+      μία γράφουμε την απόσταση σε ευθεία γραμμή από το κέντρο της ως το
+      κέντρο των Γλυκών Νερών, κατά προσέγγιση· η διαδρομή με το αυτοκίνητο
+      είναι διαφορετική και φαίνεται στον χάρτη κάθε σελίδας.</p>
+      <h2>Απόσταση ανά περιοχή</h2>
+    </div>
+    <dl class="facts" style="max-width:62ch;margin:0">{rows}</dl>
+    <div class="prose" style="max-width:62ch;margin-top:clamp(2rem,4vw,3rem)">
+      <h2>Πρόσβαση και ραντεβού</h2>
+      <p>Η πρόσβαση γίνεται από τη Λεωφόρο Λαυρίου και από την Αττική Οδό,
+      έξοδος Παιανίας, και υπάρχει ελεύθερη στάθμευση στον δρόμο. Τα ραντεβού
+      κλείνονται τηλεφωνικά στο
+      <a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a>· περισσότερα στη σελίδα
+      <a href="/epikoinonia/">επικοινωνίας</a> και στις
+      <a href="/therapeies/">θεραπείες</a>.</p>
+    </div>
+  </div>
+</section>
+
+{cta_block("Ρωτήστε πρώτα.",
+           "Ένα τηλεφώνημα αρκεί για να καταλάβετε αν αυτό που ψάχνετε γίνεται "
+           "εδώ και τι περιλαμβάνει.")}
+"""
+    desc = ("Ιατρείο αισθητικής και δερματολογίας στα Γλυκά Νερά: απόσταση και "
+            "οδηγίες από Παλλήνη, Γέρακα, Παιανία, Κάντζα και τις γύρω "
+            "περιοχές.")
+    render(path, f"Περιοχές κοντά μας: Παλλήνη, Γέρακας, Παιανία | {C.BRAND}",
+           desc, body,
+           jsonld=graph(
+               crumbs_ld([("/", "Αρχική"), (path, "Περιοχές")]),
+               {"@type": "CollectionPage", "name": "Περιοχές κοντά στο ιατρείο",
+                "url": C.SITE_URL + path, "inLanguage": "el",
+                "description": desc,
+                "isPartOf": {"@id": C.SITE_URL + "/#website"},
+                "about": {"@id": C.SITE_URL + "/#business"},
+                "mainEntity": {"@type": "ItemList", "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1,
+                     "url": C.SITE_URL + a["path"],
+                     "name": f"Ιατρική αισθητική κοντά {a['near']}"}
+                    for i, a in enumerate(pages)]}},
+           ),
+           priority="0.7", css=css, js=js)
 
 
 def build_legal(css, js):
@@ -1329,8 +1631,11 @@ python3 _build/build.py    # κάθε φορά
 ## Σελίδες
 
 {n_pages} σελίδες: αρχική, ευρετήριο θεραπειών,
-{len(C.SERVICES)} σελίδες θεραπειών, προφίλ, ο χώρος, επικοινωνία και δύο
-νομικές σελίδες, συν `404.html`. Δεν υπάρχει φόρμα πουθενά: τα ραντεβού
+{len(C.SERVICES)} σελίδες θεραπειών (όλες με συχνές ερωτήσεις), προφίλ, ο
+χώρος, επικοινωνία, {len(AREA_PAGES)} τοπικές σελίδες γειτονικών περιοχών με
+τη συγκεντρωτική τους (`{C.AREAS_INDEX}`, δεδομένα στο `AREAS` του
+`content.py`), και δύο νομικές σελίδες, συν `404.html`. Η έρευνα ανταγωνισμού
+είναι στο `_build/seo/competitor-research.md`. Δεν υπάρχει φόρμα πουθενά: τα ραντεβού
 κλείνονται τηλεφωνικά, οπότε ο ιστότοπος δεν συλλέγει κανένα προσωπικό δεδομένο
 και δεν εξαρτάται από υπηρεσία τρίτου.
 
@@ -1413,6 +1718,9 @@ def main():
     build_profil(css, js)
     build_choros(css, js)
     build_contact(css, js)
+    build_areas_index(css, js)
+    for a in AREA_PAGES:
+        build_area(a, css, js)
     build_legal(css, js)
     build_404(css, js)
 
@@ -1422,7 +1730,7 @@ def main():
     build_apple_icon()
     build_readme(css, js)
 
-    write(".gitignore", ".DS_Store\n__pycache__/\n.vercel\n.env*\n")
+    write(".gitignore", ".DS_Store\n__pycache__/\n.vercel\n.env*\n_build/seo/\n")
     with open(LASTMOD_FILE, "w", encoding="utf-8") as f:
         json.dump(LASTMOD, f, ensure_ascii=False, indent=1, sort_keys=True)
 
