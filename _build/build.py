@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Στατικός generator για το pearlspa.gr.
+Στατικός generator για το medipearl.gr.
 
     python3 _build/images.py     # μία φορά, ή όποτε αλλάξουν οι φωτογραφίες
     python3 _build/build.py      # κάθε φορά που αλλάζει κείμενο ή δομή
@@ -176,17 +176,17 @@ def header(path, over=False):
 
 def footer():
     """Λευκό υποσέλιδο με στήλες συνδέσμων, όπως στο πρότυπο."""
-    face = C.group_services("prosopo")
-    rest = (C.group_services("soma") + C.group_services("apotrixosi")
-            + C.group_services("eyexia"))
+    inj = C.group_services("enesimes")
+    derm = C.group_services("dermatologia")
     cols = [
-        ("Πρόσωπο", [(C.service_url(x), x["title"]) for x in face]
-                    + [("/therapeies/", "Όλες οι θεραπείες")]),
-        ("Σώμα & spa", [(C.service_url(x), x["title"]) for x in rest]),
-        ("Ο χώρος", ([("/prosfores/", "Προσφορές")] if C.OFFERS else [])
-                    + [("/profil/", "Προφίλ"), ("/o-choros/", "Ο χώρος"),
-                       ("/epikoinonia/", "Ραντεβού"),
-                       (C.FACEBOOK, "Facebook"), (C.INSTAGRAM, "Instagram")]),
+        ("Ενέσιμες", [(C.service_url(x), x["title"]) for x in inj]
+                     + [("/therapeies/", "Όλες οι θεραπείες")]),
+        ("Δερματολογία", [(C.service_url(x), x["title"]) for x in derm]),
+        ("Το ιατρείο", ([("/prosfores/", "Προσφορές")] if C.OFFERS else [])
+                       + [("/profil/", "Προφίλ"), ("/o-choros/", "Ο χώρος"),
+                          ("/epikoinonia/", "Ραντεβού"),
+                          (C.SPA_URL + "/", C.SPA_BRAND + " — αισθητική"),
+                          (C.FACEBOOK, "Facebook"), (C.INSTAGRAM, "Instagram")]),
     ]
     col_html = ""
     for title, items in cols:
@@ -205,7 +205,7 @@ def footer():
       <div>
         <span class="mark">{MARK}</span>
         <address>
-          <b>{e(C.STREET)}</b>, {e(C.FLOOR)}<br>
+          <b>{e(C.STREET)}</b><br>
           {e(C.AREA)} {e(C.POSTAL)}<br>
           <a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a><br>
           <a href="mailto:{C.EMAIL}">{e(C.EMAIL)}</a>{hours}
@@ -218,7 +218,7 @@ def footer():
       {col_html}
     </div>
     <div class="foot__bot">
-      <span>© {date.today().year} {e(C.LEGAL)} · ΑΦΜ {e(C.VAT)}</span>
+      <span>© {date.today().year} {e(C.LEGAL)}{' · ΑΦΜ ' + e(C.VAT) if C.VAT else ''}</span>
       <span class="foot__legal">
         <a href="/cookies/">Cookies</a>
         <a href="/prosopika-dedomena/">Προσωπικά δεδομένα</a>
@@ -292,12 +292,12 @@ def render(path, title, desc, body, jsonld=None, og_img="og", priority="0.7",
 def business_ld():
     d = {
         "@context": "https://schema.org",
-        "@type": ["HealthAndBeautyBusiness", "BeautySalon"],
+        "@type": ["MedicalClinic", "MedicalBusiness"],
+        "medicalSpecialty": ["PlasticSurgery", "Dermatology"],
         "@id": C.SITE_URL + "/#business",
         "name": C.BRAND,
         "legalName": C.LEGAL,
-        "vatID": "EL" + C.VAT,
-        "taxID": C.VAT,
+        **({"vatID": "EL" + C.VAT, "taxID": C.VAT} if C.VAT else {}),
         "url": C.SITE_URL + "/",
         "telephone": C.PHONE_TEL,
         "email": C.EMAIL,
@@ -305,7 +305,7 @@ def business_ld():
         "priceRange": "€€",
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": f"{C.STREET}, {C.FLOOR}",
+            "streetAddress": C.STREET,
             "addressLocality": C.AREA,
             "postalCode": C.POSTAL,
             "addressRegion": C.REGION,
@@ -383,7 +383,7 @@ def cta_block(title, text, dark=True):
     return f"""
 <section class="band cta">
   <div class="band__bg">
-    {pic("band-cta", [700, 1000], "Ο χώρος του Pearl Beauty ’n’ Spa", "100vw")}
+    {pic("band-cta", [700, 1000], "Ο χώρος του Medi Pearl", "100vw")}
   </div>
   <div class="wrap">
     <p class="band__kicker">Ραντεβού</p>
@@ -477,7 +477,7 @@ def build_home(css, js):
         band_offer = f"""
 <section class="band">
   <div class="band__bg">
-    {pic("band-offer", [700, 1400], "Θεραπεία προσώπου στο Pearl Beauty ’n’ Spa",
+    {pic("band-offer", [700, 1400], "Θεραπεία προσώπου στο Medi Pearl",
          "100vw")}
   </div>
   <div class="wrap">
@@ -495,12 +495,12 @@ def build_home(css, js):
     body = f"""
 <section class="hero">
   <div class="hero__bg">
-    {pic("hero-wide", [700, 1000], "Ο χώρος υποδοχής του Pearl Beauty ’n’ Spa",
+    {pic("hero-wide", [700, 1000], "Ο χώρος υποδοχής του Medi Pearl",
          "100vw", eager=True)}
   </div>
   <div class="hero__in">
-    <h1 class="serif s-xl rise">Η ομορφιά έχει βρει <em>τον χώρο της</em></h1>
-    <p class="hero__by rise rise--2">Κέντρο αισθητικής &amp; spa — Γλυκά Νερά</p>
+    <h1 class="serif s-xl rise">Ιατρική αισθητική, <em>από γιατρό</em></h1>
+    <p class="hero__by rise rise--2">Ιατρείο αισθητικής &amp; δερματολογίας — Γλυκά Νερά</p>
     <div class="btns btns--mid rise rise--2">
       <a class="btn btn--light" href="tel:{C.PHONE_TEL}">
         {ICON_PHONE}<span>Ραντεβού {e(C.PHONE_TXT)}</span></a>
@@ -516,7 +516,7 @@ def build_home(css, js):
 <section class="sec">
   <div class="wrap">
     <div class="sec__head">
-      <h2 class="display d-l">αισθητική <i>προσώπου &amp; σώματος</i></h2>
+      <h2 class="display d-l">ιατρική <i>αισθητική</i></h2>
       <p class="eyebrow">Οι θεραπείες που ζητούνται περισσότερο</p>
     </div>
     <div class="cards">{cards}</div>
@@ -531,10 +531,10 @@ def build_home(css, js):
 <section class="sec sec--shell">
   <div class="wrap">
     <div class="sec__head">
-      <h2 class="display d-l">πρόσωπο, σώμα <i>και ευεξία</i></h2>
-      <p class="lede">Ένα κέντρο αισθητικής και spa με μία ομάδα. Ό,τι γίνεται
-      εδώ γίνεται χωρίς τομή, χωρίς βελόνα και χωρίς χρόνο αποκατάστασης — και
-      κάθε πρόγραμμα σχεδιάζεται για εσάς, όχι από τον τιμοκατάλογο.</p>
+      <h2 class="display d-l">ενέσιμες <i>&amp; δερματολογία</i></h2>
+      <p class="lede">Ό,τι γίνεται εδώ είναι ιατρική πράξη και εκτελείται από
+      γιατρό με ειδικότητα: πλαστικό χειρουργό ή δερματολόγο. Κάθε θεραπεία
+      ξεκινά με ιατρική εκτίμηση, όχι με τιμοκατάλογο.</p>
     </div>
     <div class="doors">{doors}
     </div>
@@ -543,18 +543,18 @@ def build_home(css, js):
 
 <section class="band">
   <div class="band__bg">
-    {pic("band-team", [700, 1400], "Θεραπεία προσώπου στο Pearl Beauty ’n’ Spa", "100vw")}
+    {pic("band-team", [700, 1400], "Θεραπεία προσώπου στο Medi Pearl", "100vw")}
   </div>
   <div class="wrap">
-    <p class="band__kicker">Η ομάδα</p>
-    <h2 class="display d-l">μια ομάδα, <i>όχι ένα μηχάνημα</i></h2>
-    <p class="lede">Κάθε πρόγραμμα σχεδιάζεται από ανθρώπους που μιλούν μεταξύ
-    τους: αισθητικοί, φυσικοθεραπευτές, γυμναστές και διαιτολόγος, κάτω από την
-    ίδια στέγη.</p>
+    <p class="band__kicker">Οι γιατροί</p>
+    <h2 class="display d-l">ιατρική πράξη, <i>ιατρικά χέρια</i></h2>
+    <p class="lede">Οι ενέσιμες και οι δερματολογικές θεραπείες εκτελούνται
+    από ιατρούς με ειδικότητα — πλαστικό χειρουργό και δερματολόγο — όχι από
+    αισθητικό.</p>
     <dl class="stats">
-      <div><dt>τέσσερις ειδικότητες</dt><dd>Στην ίδια ομάδα</dd></div>
-      <div><dt>μία στέγη</dt><dd>Αισθητική, spa και διατροφή</dd></div>
-      <div><dt>ένα πλάνο</dt><dd>Για κάθε πρόγραμμα, από την αρχή</dd></div>
+      <div><dt>δύο ειδικότητες</dt><dd>Πλαστική χειρουργική και δερματολογία</dd></div>
+      <div><dt>ιατρική εκτίμηση</dt><dd>Πριν από κάθε θεραπεία</dd></div>
+      <div><dt>ένα πλάνο</dt><dd>Με ρεαλιστικό αριθμό συνεδριών</dd></div>
     </dl>
     <div class="btns">
       <a class="btn btn--light" href="/profil/"><span>Το προφίλ μας</span></a>
@@ -566,24 +566,24 @@ def build_home(css, js):
   <div class="wrap">
     <div class="claim">
       <figure class="claim__fig" style="margin:0">
-        {pic("profil", [640, 1100], "Ο χώρος υποδοχής του Pearl Beauty ’n’ Spa",
+        {pic("profil", [640, 1100], "Ο χώρος υποδοχής του Medi Pearl",
              "(max-width:1080px) 100vw, 36vw")}
       </figure>
       <div>
-        <h2 class="display d-m">η ιστορία <i>του χώρου</i></h2>
+        <h2 class="display d-m">το ιατρείο <i>με δυο λόγια</i></h2>
         <div class="prose" style="margin-top:1.5rem">
-          <p>Το Pearl Beauty ’n’ Spa είναι κέντρο αισθητικής και spa στα Γλυκά
-          Νερά. Ο χώρος είναι εξοπλισμένος με μηχανήματα τελευταίας τεχνολογίας, αλλά αυτό
-          δεν είναι το ενδιαφέρον κομμάτι: το ενδιαφέρον είναι ότι κάθε
-          πρόγραμμα σχεδιάζεται από ανθρώπους που μιλούν μεταξύ τους.</p>
-          <p>Η ομάδα αποτελείται από {e(C.TEAM)}. Και όταν μια θεραπεία σώματος
-          χρειάζεται διατροφική υποστήριξη για να αποδώσει, δεν σας στέλνουμε
-          αλλού.</p>
+          <p>Το Medi Pearl είναι ιδιωτικό ιατρείο αισθητικής και
+          δερματολογίας στα Γλυκά Νερά. Εδώ γίνονται οι πράξεις που απαιτούν
+          γιατρό: ενέσιμες θεραπείες, δερματολογική εξέταση και ιατρικές
+          θεραπείες προσώπου.</p>
+          <p>Η ομάδα αποτελείται από {e(C.TEAM)}. Για αισθητική προσώπου και
+          σώματος, αποτρίχωση και spa, στην ίδια διεύθυνση λειτουργεί το
+          <a href="{C.SPA_URL}/">{e(C.SPA_BRAND)}</a>.</p>
         </div>
         <dl class="facts">
-          <div><dt>Διεύθυνση</dt><dd>{e(C.STREET)}, {e(C.FLOOR)}, {e(C.AREA)} {e(C.POSTAL)}</dd></div>
+          <div><dt>Διεύθυνση</dt><dd>{e(C.STREET)}, {e(C.AREA)} {e(C.POSTAL)}</dd></div>
           <div><dt>Ραντεβού</dt><dd><a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a></dd></div>
-          <div><dt>Η ομάδα</dt><dd>{e(C.TEAM_SHORT)}</dd></div>
+          <div><dt>Οι γιατροί</dt><dd>{e(C.TEAM_SHORT)}</dd></div>
         </dl>
       </div>
     </div>
@@ -591,13 +591,13 @@ def build_home(css, js):
 </section>
 
 {cta_block("Κλείστε το <em>πρώτο σας ραντεβού</em>",
-           "Το πρώτο ραντεβού είναι εκτίμηση και κουβέντα για το τι έχει νόημα "
-           "να γίνει — όχι υποχρέωση για πακέτο.")}
+           "Το πρώτο ραντεβού είναι ιατρική εκτίμηση και κουβέντα για το τι "
+           "έχει νόημα να γίνει — όχι υποχρέωση για θεραπεία.")}
 """
-    render("/", f"{C.BRAND} | Κέντρο αισθητικής & spa στα Γλυκά Νερά",
-           "Κέντρο αισθητικής και spa στα Γλυκά Νερά: πρόσωπο, σώμα, laser "
-           "αποτρίχωση, HIFU, Hydrafacial, RF, κρυολιπόλυση, ayurveda. "
-           "Ραντεβού τηλεφωνικά.",
+    render("/", f"{C.BRAND} | Ιατρική αισθητική & δερματολογία στα Γλυκά Νερά",
+           "Ιατρείο αισθητικής και δερματολογίας στα Γλυκά Νερά: botox, "
+           "υαλουρονικό, μεσοθεραπεία PRP, νήματα, χημικό peeling, θεραπεία "
+           "τριχόπτωσης. Ραντεβού τηλεφωνικά.",
            body,
            jsonld=graph(
                business_ld(),
@@ -613,10 +613,9 @@ def build_section(key, css, js):
     sec = C.SECTIONS[key]
     services = C.section_services(key)
     intro = """
-        <p>Όλες οι θεραπείες του χώρου, σε τέσσερις ομάδες: πρόσωπο, σώμα,
-        αποτρίχωση και ευεξία. Καμία δεν χρειάζεται τομή, βελόνα ή χρόνο
-        αποκατάστασης — και όλες εκτελούνται από την ομάδα του χώρου:
-        αισθητικούς, φυσικοθεραπευτές και διαιτολόγο.</p>
+        <p>Όλες οι θεραπείες του ιατρείου, σε δύο ομάδες: ενέσιμες και
+        δερματολογία. Είναι ιατρικές πράξεις και εκτελούνται από γιατρό με
+        ειδικότητα — πλαστικό χειρουργό ή δερματολόγο.</p>
         <p>Κάθε θεραπεία ξεκινά με εκτίμηση. Αν αυτό που ζητάτε δεν είναι το
         κατάλληλο για εσάς, θα σας το πούμε στο πρώτο ραντεβού — μαζί με το τι
         θα ήταν.</p>"""
@@ -815,7 +814,7 @@ def build_offers(css, js):
     } for o in C.OFFERS]
 
     render("/prosfores/", f"Προσφορές | {C.BRAND}",
-           "Τρέχουσες προσφορές σε θεραπείες του Pearl Beauty ’n’ Spa στα Γλυκά "
+           "Τρέχουσες προσφορές σε θεραπείες του Medi Pearl στα Γλυκά "
            "Νερά.",
            body,
            jsonld=graph(
@@ -835,8 +834,8 @@ def build_profil(css, js):
   <div class="wrap">
     <p class="crumb"><a href="/">Αρχική</a><span>/</span>Προφίλ</p>
       <h1 class="display d-xl">Προφίλ</h1>
-      <p class="lede">Ένα κέντρο αισθητικής και spa στα Γλυκά Νερά, με μία
-      ομάδα από τέσσερις ειδικότητες.</p>
+      <p class="lede">Ιδιωτικό ιατρείο αισθητικής και δερματολογίας στα
+      Γλυκά Νερά, με πλαστικό χειρουργό και δερματολόγο.</p>
   </div>
 </section>
 
@@ -844,45 +843,39 @@ def build_profil(css, js):
   <div class="wrap">
     <div class="claim">
       <div class="prose">
-        <h2>Τι είναι ο χώρος</h2>
-        <p>Στο Pearl Beauty ’n’ Spa η ομορφιά έχει βρει τον δικό της χώρο. Με
-        υψηλής ποιότητας υπηρεσίες στην αισθητική προσώπου και σώματος, σας
-        δίνει τη δυνατότητα να χαλαρώσετε και να νιώσετε ευεξία — με
-        πρόγραμμα σχεδιασμένο για εσάς και όχι από τον τιμοκατάλογο.</p>
-        <p>Ο χώρος είναι εξοπλισμένος με μηχανήματα τελευταίας τεχνολογίας,
-        ώστε να ανταποκρίνεται με εξατομικευμένα προγράμματα στις προσωπικές σας
-        ανάγκες.</p>
+        <h2>Τι είναι το Medi Pearl</h2>
+        <p>Το Medi Pearl είναι ιδιωτικό ιατρείο. Εδώ γίνονται οι πράξεις που,
+        με βάση τη νομοθεσία και την κοινή λογική, απαιτούν ιατρό: ενέσιμες
+        θεραπείες, δερματολογική εξέταση και ιατρικές θεραπείες προσώπου.</p>
 
-        <h2>Η ομάδα</h2>
-        <p>Η εξειδικευμένη ομάδα του αποτελείται από {e(C.TEAM)}. Αυτό δεν
-        είναι λίστα τίτλων· είναι ο λόγος που ένα πρόγραμμα σώματος μπορεί να
-        συνδυάσει θεραπεία, άσκηση και διατροφή χωρίς να χρειαστεί να τρέξετε
-        σε τρία διαφορετικά σημεία της Αττικής.</p>
-        <p>Κάθε θεραπεία εκτελείται από τον άνθρωπο που την ξέρει καλύτερα:
-        οι θεραπείες προσώπου και σώματος από αισθητικούς, οι θεραπείες spa από
-        αισθητικούς και φυσικοθεραπευτές, η διατροφή από τη διαιτολόγο.</p>
+        <h2>Οι γιατροί</h2>
+        <p>Οι θεραπείες εκτελούνται από {e(C.TEAM)}. Στην Ελλάδα οι ενέσιμες
+        είναι ιατρικές πράξεις και δεν επιτρέπεται να τις κάνει αισθητικός·
+        εδώ τις κάνει ο γιατρός που θα σας εξετάσει και θα σας δει και στον
+        επανέλεγχο.</p>
 
         <h2>Πώς δουλεύουμε</h2>
         <ul>
           <li><strong>Πρώτα η εκτίμηση.</strong> Κάθε νέο ραντεβού ξεκινά με
-          εκτίμηση και κουβέντα, όχι με τιμοκατάλογο.</li>
+          ιατρική εκτίμηση και κουβέντα, όχι με τιμοκατάλογο.</li>
           <li><strong>Ένα σχέδιο, όχι μια θεραπεία.</strong> Σας λέμε πόσες
           συνεδρίες χρειάζονται ρεαλιστικά και τι θα φανεί σε ποιο διάστημα.</li>
           <li><strong>Ό,τι δεν ενδείκνυται, δεν γίνεται.</strong> Αν κάτι δεν
           ταιριάζει στην περίπτωσή σας, θα το ακούσετε πριν πληρώσετε.</li>
-          <li><strong>Μετρήσεις, όχι εντυπώσεις.</strong> Στα προγράμματα
-          σώματος επαναλαμβάνουμε τις μετρήσεις σε όλη τη διάρκεια.</li>
+          <li><strong>Επανέλεγχος.</strong> Μετά τη θεραπεία σάς ξαναβλέπει ο
+          ίδιος γιατρός.</li>
         </ul>
 
         <h2>Τι θα βρείτε εδώ</h2>
-        <p>Οι <a href="/therapeies/">θεραπείες</a> καλύπτουν το πρόσωπο
-        (καθαρισμός, Hydrafacial, peeling, RF, HIFU, μη ενέσιμη μεσοθεραπεία),
-        το σώμα (αισθητική σώματος, κρυολιπόλυση, lipolaser), την αποτρίχωση
-        (κερί, φωταποτρίχωση, διοδικό laser) και την ευεξία (θεραπείες spa και
-        διαιτολογικό τμήμα).</p>
+        <p>Οι <a href="/therapeies/">θεραπείες</a> καλύπτουν τις ενέσιμες
+        (botox, fillers υαλουρονικού, μεσοθεραπεία PRP, νήματα σύσφιξης,
+        θεραπεία τριχόπτωσης) και τη δερματολογία (δερματολογία και
+        αφροδισιολογία, ιατρικές θεραπείες προσώπου, χημικό peeling).</p>
+        <p>Η αισθητική προσώπου και σώματος, η αποτρίχωση και το spa είναι στο
+        <a href="{C.SPA_URL}/">{e(C.SPA_BRAND)}</a>, στην ίδια διεύθυνση.</p>
       </div>
       <figure class="claim__fig" style="margin:0">
-        {pic("choros-1", [560, 1000], "Η υποδοχή του Pearl Beauty ’n’ Spa",
+        {pic("choros-1", [560, 1000], "Η υποδοχή του Medi Pearl",
              "(max-width:900px) 100vw, 40vw")}
       </figure>
     </div>
@@ -890,12 +883,11 @@ def build_profil(css, js):
 </section>
 
 {cta_block("Ελάτε να γνωριστούμε.",
-           "Το πρώτο ραντεβού είναι εκτίμηση και ενημέρωση. Χωρίς δέσμευση.")}
+           "Το πρώτο ραντεβού είναι ιατρική εκτίμηση και ενημέρωση. Χωρίς δέσμευση.")}
 """
     render("/profil/", f"Προφίλ | {C.BRAND}",
-           "Το Pearl Beauty ’n’ Spa στα Γλυκά Νερά: αισθητική προσώπου και "
-           "σώματος, αποτρίχωση και spa, με αισθητικούς, φυσικοθεραπευτές, "
-           "γυμναστές και διαιτολόγο.",
+           "Το Medi Pearl στα Γλυκά Νερά: ιδιωτικό ιατρείο αισθητικής και "
+           "δερματολογίας, με πλαστικό χειρουργό και δερματολόγο.",
            body,
            jsonld=graph(crumbs_ld([("/", "Αρχική"), ("/profil/", "Προφίλ")]),
                         {"@type": "AboutPage", "url": C.SITE_URL + "/profil/",
@@ -904,12 +896,12 @@ def build_profil(css, js):
 
 
 CHOROS = [
-    ("choros-1", "Η υποδοχή του Pearl Beauty ’n’ Spa"),
+    ("choros-1", "Η υποδοχή του Medi Pearl"),
     ("choros-2", "Καμπίνα θεραπειών με ιδιωτικό ντους"),
     ("choros-3", "Χώρος θεραπειών σώματος"),
-    ("choros-4", "Καμπίνα αισθητικής προσώπου"),
+    ("choros-4", "Καμπίνα θεραπειών προσώπου"),
     ("choros-5", "Ο χώρος χαλάρωσης"),
-    ("choros-6", "Λεπτομέρεια από τον χώρο των θεραπειών spa"),
+    ("choros-6", "Λεπτομέρεια από τον χώρο"),
 ]
 
 
@@ -923,7 +915,7 @@ def build_choros(css, js):
     <p class="crumb"><a href="/">Αρχική</a><span>/</span>Ο χώρος</p>
       <h1 class="display d-xl">Ο χώρος</h1>
       <p class="lede">Υποδοχή, καμπίνες θεραπειών με ιδιωτικό ντους και
-      αποδυτήριο, και ξεχωριστός, ήσυχος χώρος για τις θεραπείες spa.</p>
+      αποδυτήριο, και ξεχωριστό τμήμα για τις ιατρικές πράξεις.</p>
   </div>
 </section>
 
@@ -938,7 +930,7 @@ def build_choros(css, js):
       <p>Τι καλό είναι να ξέρετε πριν από το πρώτο σας ραντεβού.</p>
     </div>
     <dl class="facts" style="max-width:62ch;margin:0">
-      <div><dt>Διεύθυνση</dt><dd>{e(C.STREET)}, {e(C.FLOOR)}, {e(C.AREA)} {e(C.POSTAL)}</dd></div>
+      <div><dt>Διεύθυνση</dt><dd>{e(C.STREET)}, {e(C.AREA)} {e(C.POSTAL)}</dd></div>
       <div><dt>Στάθμευση</dt><dd>Ελεύθερη στάθμευση στον δρόμο, μπροστά από τον χώρο</dd></div>
       <div><dt>Πρόσβαση</dt><dd>Από την Αττική Οδό, έξοδος Παιανίας, και από τη Λεωφόρο Λαυρίου</dd></div>
       <div><dt>Ραντεβού</dt><dd><a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a></dd></div>
@@ -952,8 +944,8 @@ def build_choros(css, js):
            "στο τηλέφωνο και θα σας ξεναγήσουμε.")}
 """
     render("/o-choros/", f"Ο χώρος | {C.BRAND}",
-           "Ο χώρος του Pearl Beauty ’n’ Spa στα Γλυκά Νερά: υποδοχή, καμπίνες "
-           "θεραπειών με ιδιωτικό ντους και ξεχωριστό χώρο spa.",
+           "Ο χώρος του Medi Pearl στα Γλυκά Νερά: υποδοχή, καμπίνες "
+           "θεραπειών με ιδιωτικό ντους και ξεχωριστό ιατρικό τμήμα.",
            body,
            jsonld=graph(crumbs_ld([("/", "Αρχική"), ("/o-choros/", "Ο χώρος")])),
            og_img="choros-1", priority="0.7", css=css, js=js)
@@ -970,7 +962,7 @@ def build_contact(css, js):
                  f'τηλεφωνικά στο <a href="tel:{C.PHONE_TEL}">{e(C.PHONE_TXT)}</a>. '
                  'Καλέστε μας και θα βρούμε μια ώρα που σας βολεύει.</p>')
 
-    subject = "Ραντεβού%20-%20Pearl%20Beauty%20n%20Spa"
+    subject = "Ραντεβού%20-%20Medi%20Pearl"
 
     body = f"""
 <section class="phead">
@@ -1002,7 +994,7 @@ def build_contact(css, js):
         <div class="card">
           <h3>Πού θα έρθετε</h3>
           <p style="margin:0">
-            {e(C.STREET)}, {e(C.FLOOR)}<br>{e(C.AREA)}, ΤΚ {e(C.POSTAL)}
+            {e(C.STREET)}<br>{e(C.AREA)}, ΤΚ {e(C.POSTAL)}
           </p>
           <p style="margin:.75rem 0 0">Ελεύθερη στάθμευση στον δρόμο. Από την
           Αττική Οδό, έξοδος Παιανίας.</p>
@@ -1051,7 +1043,7 @@ def build_contact(css, js):
 </section>
 """
     render("/epikoinonia/", f"Ραντεβού & επικοινωνία | {C.BRAND}",
-           f"Κλείστε ραντεβού στο {C.PHONE_TXT}. Pearl Beauty ’n’ Spa, "
+           f"Κλείστε ραντεβού στο {C.PHONE_TXT}. Medi Pearl, "
            f"{C.STREET}, {C.AREA} {C.POSTAL}.",
            body,
            jsonld=graph(
@@ -1070,7 +1062,7 @@ def build_legal(css, js):
 πλοήγηση και, σε ορισμένες περιπτώσεις, για τη μέτρηση της επισκεψιμότητας.</p>
 
 <h2>Τι χρησιμοποιεί αυτός ο ιστότοπος</h2>
-<p>Ο ιστότοπος pearlspa.gr είναι στατικός και δεν τοποθετεί cookies
+<p>Ο ιστότοπος medipearl.gr είναι στατικός και δεν τοποθετεί cookies
 παρακολούθησης ή διαφήμισης από μόνος του. Δεν χρησιμοποιούμε cookies
 προφίλ, δεν διαμοιραζόμαστε δεδομένα πλοήγησης με τρίτους για διαφημιστικούς
 σκοπούς και δεν απαιτείται συγκατάθεση για τη χρήση του.</p>
@@ -1093,7 +1085,7 @@ def build_legal(css, js):
         ("/prosopika-dedomena/", "Προσωπικά δεδομένα", """
 <h2>Υπεύθυνος επεξεργασίας</h2>
 <p>Υπεύθυνος επεξεργασίας των δεδομένων που συλλέγονται μέσω αυτού του ιστότοπου
-είναι η {legal} (ΑΦΜ {vat}), με έδρα {street}, {floor}, {area} {postal}. Για κάθε θέμα σχετικό με τα
+είναι η {legal}, με έδρα {street}, {area} {postal}. Για κάθε θέμα σχετικό με τα
 δεδομένα σας μπορείτε να επικοινωνείτε στο <a href="mailto:{email}">{email}</a>
 ή στο <a href="tel:{tel}">{phone}</a>.</p>
 
@@ -1106,9 +1098,9 @@ def build_legal(css, js):
 προγραμματισμό του ραντεβού — συνήθως ονοματεπώνυμο και τηλέφωνο.</li>
 <li><strong>Μέσω email:</strong> ό,τι περιλαμβάνει το μήνυμα που μας στέλνετε
 εσείς, στη διεύθυνση που αναγράφεται στον ιστότοπο.</li>
-<li><strong>Στον χώρο:</strong> τα στοιχεία που χρειάζονται για την κάρτα
-πελάτη σας (π.χ. ευαισθησίες ή αλλεργίες που μας αναφέρετε), τα οποία δεν
-συλλέγονται ποτέ μέσω του ιστότοπου.</li>
+<li><strong>Στο ιατρείο:</strong> δεδομένα υγείας, τα οποία τηρούνται σε
+ιατρικό αρχείο σύμφωνα με την ισχύουσα νομοθεσία και δεν συλλέγονται ποτέ
+μέσω του ιστότοπου.</li>
 </ul>
 
 <h2>Γιατί τα επεξεργαζόμαστε</h2>
@@ -1121,8 +1113,8 @@ def build_legal(css, js):
 <h2>Πόσο τα κρατάμε</h2>
 <p>Τα μηνύματα ηλεκτρονικού ταχυδρομείου και τα στοιχεία επικοινωνίας
 διατηρούνται για όσο διάστημα απαιτείται για την εξυπηρέτηση του αιτήματος
-και, σε κάθε περίπτωση, όχι περισσότερο από δώδεκα μήνες. Τα στοιχεία της κάρτας πελάτη τηρούνται για όσο διάστημα είστε πελάτης
-του χώρου και διαγράφονται με αίτημά σας.</p>
+και, σε κάθε περίπτωση, όχι περισσότερο από δώδεκα μήνες. Τα δεδομένα του ιατρικού αρχείου τηρούνται για το διάστημα που ορίζει
+η νομοθεσία περί ιατρικών αρχείων.</p>
 
 <h2>Σε ποιους τα διαβιβάζουμε</h2>
 <p>Δεν πωλούμε και δεν διαθέτουμε τα δεδομένα σας σε τρίτους. Πρόσβαση έχουν
@@ -1143,7 +1135,7 @@ def build_legal(css, js):
 <p>Ο ιστότοπος λειτουργεί αποκλειστικά μέσω κρυπτογραφημένης σύνδεσης (HTTPS).
 Λαμβάνουμε εύλογα τεχνικά και οργανωτικά μέτρα για την προστασία των δεδομένων
 σας από μη εξουσιοδοτημένη πρόσβαση, απώλεια ή αλλοίωση.</p>
-""".format(legal=e(C.LEGAL), vat=e(C.VAT), floor=e(C.FLOOR),
+""".format(legal=e(C.LEGAL),
            street=e(C.STREET), area=e(C.AREA),
            postal=e(C.POSTAL), email=C.EMAIL, tel=C.PHONE_TEL,
            phone=e(C.PHONE_TXT))),
@@ -1237,7 +1229,7 @@ def build_vercel():
         "headers": [
             # το αντίγραφο στο vercel.app δεν πρέπει να ανταγωνίζεται το κανονικό
             {"source": "/(.*)",
-             "has": [{"type": "host", "value": "pearlspa.vercel.app"}],
+             "has": [{"type": "host", "value": "medipearl.vercel.app"}],
              "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]},
             {"source": "/assets/(.*)",
              "headers": [{"key": "Cache-Control",
@@ -1301,9 +1293,9 @@ def build_apple_icon():
 
 def build_readme(css, js):
     n_pages = len(PAGES)
-    write("README.md", f"""# pearlspa.gr
+    write("README.md", f"""# medipearl.gr
 
-Στατικό site για το **{C.BRAND}** ({C.LEGAL}, ΑΦΜ {C.VAT}), {C.STREET}, {C.FLOOR}, {C.AREA}.
+Στατικό site για το **{C.BRAND}** ({C.LEGAL}), {C.STREET}, {C.AREA}.
 
 ## Πώς χτίζεται
 
@@ -1382,20 +1374,19 @@ python3 _build/build.py    # κάθε φορά
 Το λογότυπο είναι το `_build/pearl-logo.svg` (καθαρά vectors, εξαγωγή από το
 `_build/src-img/pearl-logo-original.pdf`) και μπαίνει inline σε κεφαλίδα και
 υποσέλιδο. Το «Pearl» είναι πάντα πράσινο (`#85CD26`), τα μαργαριτάρια έχουν
-δική τους κλίση και το «Beauty 'n' Spa» παίρνει `currentColor`, ώστε να
+δική τους κλίση και το «MEDICAL BEAUTY» παίρνει `currentColor`, ώστε να
 γίνεται λευκό όταν η κεφαλίδα στέκεται πάνω σε φωτογραφία.
 
-## Τι δεν υπάρχει πια
+## Τι είναι αυτό το site
 
-Από τον Νοέμβριο του 2026 ο χώρος είναι αποκλειστικά κέντρο αισθητικής και
-spa. Αφαιρέθηκαν το τμήμα Medi Pearl και κάθε ιατρική θεραπεία (botox,
-fillers, PRP, νήματα, τριχόπτωση, δερματολογία, ιατρικές θεραπείες προσώπου).
-Τα παλιά URL τους κάνουν 301 στο `/therapeies/` (βλ. `REDIRECTS`).
+Το ιατρικό site του κ. Ευσταθιάδη: μόνο ιατρικές πράξεις (ενέσιμες και
+δερματολογία). Η αισθητική και το spa είναι στο ξεχωριστό site `pearlspa.gr`.
+Στο λογότυπο το «MEDICAL BEAUTY» είναι κείμενο SVG.
 
 ## Deploy
 
 Vercel, με ρίζα του repo ως output directory. Το `vercel.json` κάνει 301 από το
-`pearlspa.gr` στο `www.pearlspa.gr` και από όλα τα παλιά URL του WordPress στα
+`medipearl.gr` στο `www.medipearl.gr` και από όλα τα παλιά URL του WordPress στα
 νέα.
 """)
 

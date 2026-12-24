@@ -99,53 +99,33 @@ CARD = 4 / 5           # κάρτες θεραπειών στην αρχική
 
 ASSETS = {
     # αρχική
-    "hero-portrait":   ("prp.jpeg",             PORTRAIT,  [760, 1140]),
-    "door-beauty":     ("therapies-prosopou.jpg", LANDSCAPE, [640, 1100]),
-    "door-spa":        ("pearl6.jpg",           LANDSCAPE, [640, 1100]),
+    "door-medi":       ("cosmeticderm.jpg",     LANDSCAPE, [640, 1100]),
+    "door-derma":      ("5670fbb7877df.jpg",    LANDSCAPE, [640, 1100]),
     "profil":          ("DSC_0226.jpg",         LANDSCAPE, [640, 1100]),
 
     # αρχική — ζώνες πλήρους πλάτους
     "hero-wide":       ("DSC_0226.jpg",         CINEMA, [700, 1000]),
     "band-offer":      ("slide_one.jpg",        CINEMA, [700, 1400]),
-    "band-team":       ("3_Sisfiksi.jpg",       CINEMA, [700, 1400]),
+    "band-team":       ("cosmeticderm.jpg",     CINEMA, [700, 1400]),
     "band-cta":        ("DSC_0108.jpg",         CINEMA, [700, 1000]),
 
-    # αρχική — κάρτες θεραπειών (κάθετες, σαν του προτύπου)
-    "card-hifu":               ("13836740541784.jpg",  CARD, [560, 900]),
-    "card-hydrafacial":        ("3_Sisfiksi.jpg",      CARD, [560, 900]),
-    "card-kryolipolysi":       ("lipolaser.jpg",       CARD, [560, 900]),
-    "card-laser-apotrixosi":   ("diodiko-laser.jpeg",  CARD, [560, 900]),
-    "card-rf":                 ("beauty_face_a_01.jpg", CARD, [560, 900]),
-    "card-aisthitiki-prosopou": ("therapies-prosopou.jpg", CARD, [560, 900]),
+    # αρχική — κάρτες θεραπειών
+    "card-botox":                 ("botox.jpeg",          CARD, [560, 900]),
+    "card-fillers-yalouronikou":  ("fillers.jpeg",        CARD, [560, 900]),
+    "card-mesotherapeia-prp":     ("prp.jpeg",            CARD, [560, 900]),
+    "card-nimata-thread-lift":    ("13836740541784.jpg",  CARD, [560, 900]),
+    "card-therapeia-trixoptosis": ("beauty_face_a_01.jpg", CARD, [560, 900]),
+    "card-ximiko-peeling":        ("ximiko-peeling.jpeg", CARD, [560, 900]),
 
-    # θεραπείες — πρόσωπο
-    "aisthitiki-prosopou": ("therapies-prosopou.jpg", WIDE, [720, 1440]),
-    "hydrafacial":     ("3_Sisfiksi.jpg",       WIDE, [720, 1440]),
+    # θεραπείες
+    "botox":           ("botox.jpeg",           WIDE, [720, 1440]),
+    "fillers":         ("fillers.jpeg",         WIDE, [720, 1440]),
+    "prp":             ("prp.jpeg",             WIDE, [720, 1440]),
     "peeling":         ("ximiko-peeling.jpeg",  WIDE, [720, 1440]),
-    "rf":              ("beauty_face_a_01.jpg", WIDE, [720, 1440]),
-    "hifu":            ("13836740541784.jpg",   WIDE, [720, 1440]),
-    "btl":             ("pearl2.jpg",           WIDE, [720, 1440]),
-
-    # θεραπείες — σώμα και αποτρίχωση
-    "aisthitiki-somatos":  ("3_Sisfiksi.jpg",   WIDE, [720, 1440]),
-    "kryolipolysi":    ("lipolaser.jpg",        WIDE, [720, 1440]),
-    "lipolaser":       ("lipolaser.jpg",        WIDE, [720, 1440]),
-    "laser":           ("diodiko-laser.jpeg",   WIDE, [720, 1440]),
-    "apotrixosi":      ("laser.jpg",            WIDE, [720, 1440]),
-
-    # Medika Premium Body — φωτογραφίες προϊόντος από τον αντιπρόσωπο (Medicontec)
-    "medika-premium-body": ("medika-premium-body.jpg", WIDE, [720, 1440]),
-    "medika-rf":           ("medika-rf.jpg",           SQUARE, [560]),
-    "medika-ultrasound":   ("medika-ultrasound.jpg",   SQUARE, [560]),
-    "medika-dermomassage": ("medika-dermomassage.jpg", SQUARE, [560]),
-    "ems-vector":            ("ems-vector.jpg",            WIDE, [720, 1440]),
-    "ems-vector-applicator": ("ems-vector-applicator.jpg", SQUARE, [560]),
-    "ems-vector-heads":      ("ems-vector-heads.jpg",      SQUARE, [560]),
-    "ems-vector-front":      ("ems-vector-front.jpg",      SQUARE, [560]),
-
-    # θεραπείες — spa και ευεξία
-    "spa":             ("pearl6.jpg",           WIDE, [720, 1440]),
-    "diatrofi":        ("pearl3.jpg",           WIDE, [720, 1440]),
+    "prosopo-iatriko": ("therapies-prosopou.jpg", WIDE, [720, 1440]),
+    "nimata":          ("13836740541784.jpg",   WIDE, [720, 1440]),
+    "trixoptosi":      ("beauty_face_a_01.jpg", WIDE, [720, 1440]),
+    "dermatologia":    ("5670fbb7877df.jpg",    WIDE, [720, 1440]),
 
     # ο χώρος
     "choros-1":        ("DSC_0226.jpg",         LANDSCAPE, [560, 1000]),

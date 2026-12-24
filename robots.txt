@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.pearlspa.gr/sitemap.xml
+Sitemap: https://www.medipearl.gr/sitemap.xml
